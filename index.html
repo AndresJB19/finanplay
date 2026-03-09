@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinanPlay</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#4e73df,#1cc88a);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    text-align:center;
+    color:white;
+}
+
+.card{
+    background:white;
+    color:#333;
+    padding:25px;
+    border-radius:20px;
+    max-width:420px;
+    width:90%;
+}
+
+button{
+    padding:10px 15px;
+    margin:6px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#4e73df;
+    color:white;
+}
+
+button:hover{
+    background:#2e59d9;
+}
+
+.barra-container{
+    width:100%;
+    background:#ddd;
+    border-radius:10px;
+    margin:10px 0;
+}
+
+.barra{
+    height:18px;
+    background:#1cc88a;
+    border-radius:10px;
+    width:100%;
+    transition:0.4s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="game">
+    <h2>🎮 FINANPLAY</h2>
+    <p>Simulador financiero estudiantil</p>
+    <button onclick="iniciar()">Iniciar Juego</button>
+</div>
+
+<script>
+let dinero = 0;
+let ahorro = 0;
+let semana = 1;
+let etapa = 0;
+let presupuestoSemana = 0;
+
+function iniciar(){
+    semana = 1;
+    ahorro = 0;
+    dinero = 0;
+    elegirPresupuesto();
+}
+
+function elegirPresupuesto(){
+    document.getElementById("game").innerHTML = `
+        <h3>Semana ${semana}</h3>
+        <p>Dinero actual acumulado: $${dinero}</p>
+        <p>Elige tu presupuesto de esta semana:</p>
+        <button onclick="seleccionar(20)">$20</button>
+        <button onclick="seleccionar(15)">$15</button>
+        <button onclick="seleccionar(10)">$10</button>
+    `;
+}
+
+function seleccionar(cantidad){
+    presupuestoSemana = cantidad;
+    dinero += cantidad;
+    etapa = 0;
+    siguiente();
+}
+
+function barraHTML(){
+    let porcentaje = (dinero / presupuestoSemana) * 100;
+    if(porcentaje > 100) porcentaje = 100;
+    if(porcentaje < 0) porcentaje = 0;
+
+    return `
+    <div class="barra-container">
+        <div class="barra" style="width:${porcentaje}%"></div>
+    </div>
+    `;
+}
+
+function siguiente(){
+    etapa++;
+
+    if(etapa === 1){
+        pantalla("🍔 Almuerzo día de campo - $3",3);
+    }
+    else if(etapa === 2){
+        pantalla("🚌 Transporte semanal - $3",3);
+    }
+    else if(etapa === 3){
+        pantalla("📱 Recarga de datos - $2",2);
+    }
+    else if(etapa === 4){
+        pantalla("🛍 Compra impulsiva - $5",5);
+    }
+    else if(etapa === 5){
+        pantalla("☕ Snack (gasto hormiga) - $1",1);
+    }
+    else if(etapa === 6){
+        pantalla("🍫 Otro antojo pequeño - $1",1);
+    }
+    else if(etapa === 7){
+        pantalla("📚 Cooperación escolar - $3",3);
+    }
+    else if(etapa === 8){
+        ahorroPantalla();
+    }
+    else{
+        resumen();
+    }
+}
+
+function pantalla(texto, costo){
+    document.getElementById("game").innerHTML = `
+        <h3>Semana ${semana}</h3>
+        <p>Dinero disponible: $${dinero}</p>
+        ${barraHTML()}
+        <p>${texto}</p>
+        <button onclick="decidir(${costo},true)">Pagar</button>
+        <button onclick="decidir(${costo},false)">No pagar</button>
+    `;
+}
+
+function decidir(costo, opcion){
+    if(opcion){
+        dinero -= costo;
+    }
+    siguiente();
+}
+
+function ahorroPantalla(){
+    document.getElementById("game").innerHTML = `
+        <h3>💰 Intentar ahorrar</h3>
+        <p>Dinero disponible: $${dinero}</p>
+        ${barraHTML()}
+        <p>¿Quieres ahorrar $5 esta semana?</p>
+        <button onclick="ahorrar()">Ahorrar</button>
+        <button onclick="noAhorrar()">No ahorrar</button>
+    `;
+}
+
+function ahorrar(){
+    if(dinero >= 5){
+        dinero -= 5;
+        ahorro += 5;
+    }
+    siguiente();
+}
+
+function noAhorrar(){
+    siguiente();
+}
+
+function resumen(){
+    let mensaje = "";
+
+    if(dinero < 0){
+        mensaje = "❌ Te quedaste sin dinero.";
+    }
+    else if(dinero <= 2){
+        mensaje = "⚠️ Apenas sobreviviste la semana.";
+    }
+    else if(ahorro >= 10){
+        mensaje = "🏆 Excelente disciplina financiera.";
+    }
+    else{
+        mensaje = "🙂 Administración regular.";
+    }
+
+    document.getElementById("game").innerHTML = `
+        <h3>Fin de la Semana ${semana}</h3>
+        <p>Dinero restante total: $${dinero}</p>
+        <p>Ahorro acumulado: $${ahorro}</p>
+        <p>${mensaje}</p>
+        <button onclick="nuevaSemana()">Siguiente Semana</button>
+        <button onclick="location.reload()">Reiniciar</button>
+    `;
+}
+
+function nuevaSemana(){
+    semana++;
+    elegirPresupuesto();
+}
+</script>
+
+</body>
+</html>
